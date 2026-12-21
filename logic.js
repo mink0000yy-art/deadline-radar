@@ -304,6 +304,12 @@
     });
   }
 
+  function dayText(days) {
+    if (days === 0) return "today";
+    if (days < 0) return `${Math.abs(days)} day${Math.abs(days) === 1 ? "" : "s"} ago`;
+    return `in ${days} day${days === 1 ? "" : "s"}`;
+  }
+
   return {
     parseDate,
     daysUntil,
@@ -318,6 +324,7 @@
     parseLooseText,
     toICS,
     toCSV,
-    riskReport
+    riskReport,
+    dayText
   };
 });

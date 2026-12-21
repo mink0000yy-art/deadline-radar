@@ -75,12 +75,6 @@
     return Number.isFinite(n) ? n.toLocaleString(undefined, { style: "currency", currency: "USD" }) : String(value);
   }
 
-  function dayText(days) {
-    if (days === 0) return "today";
-    if (days < 0) return `${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"} ago`;
-    return `in ${days} ${days === 1 ? "day" : "days"}`;
-  }
-
   function make(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -110,7 +104,7 @@
       const details = make("div", "entry-details");
       details.append(make("p", "entry-amount", money(entry.amount)));
       details.append(make("p", "entry-expiry", entry.expiry));
-      details.append(make("p", "entry-days", dayText(days)));
+      details.append(make("p", "entry-days", logic.dayText(days)));
       card.append(details);
 
       if (entry.note) card.append(make("p", "entry-note", entry.note));

@@ -52,7 +52,10 @@ Push notifications, email sending, currency conversion, multi-user, paid APIs.
 - Out of scope: device compromise, browser extension snooping.
 
 ## Architecture
-`logic.js` pure + testable in Node · `app.js` thin DOM shell ·
+`logic.js` pure + testable in Node · `app.js` thin DOM shell (rendering and
+event wiring only; every rule it displays — bands, sorting, validation,
+formatting incl. `dayText` — lives in `logic.js` and is Node-tested; the
+shell itself is verified by headless render + screenshot, not unit tests) ·
 `scripts/check-deadlines.js` reuses `logic.js` in Actions ·
 zero runtime dependencies, no build step, `file://` + GitHub Pages safe.
 

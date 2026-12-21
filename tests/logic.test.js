@@ -213,3 +213,11 @@ test("filterEntries searches name, provider, and note and applies urgency band",
     ["Fictional Workspace", "Other Trial"]
   );
 });
+
+test("dayText formats relative days", () => {
+  assert.equal(logic.dayText(-2), "2 days ago");
+  assert.equal(logic.dayText(-1), "1 day ago");
+  assert.equal(logic.dayText(0), "today");
+  assert.equal(logic.dayText(1), "in 1 day");
+  assert.equal(logic.dayText(5), "in 5 days");
+});
