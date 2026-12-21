@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Track credit, trial, and subscription expiry dates in one place.">
+  <title>Deadline Radar — never let credits expire</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="logic.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="layout">
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">Your expiry dashboard</p>
+        <h1>Deadline Radar</h1>
+        <p class="tagline">Keep track of credits, trials, and subscriptions before they expire.</p>
+      </div>
+    </header>
+
+    <section class="summary" aria-label="Expiry summary">
+      <article class="stat-card stat-risk">
+        <p class="stat-label">Value at risk in 30 days</p>
+        <p class="stat-value" id="stat-risk">—</p>
+      </article>
+      <article class="stat-card stat-soon">
+        <p class="stat-label">Expiring in 7 days</p>
+        <p class="stat-value" id="stat-soon">—</p>
+      </article>
+      <article class="stat-card stat-total">
+        <p class="stat-label">Tracked entries</p>
+        <p class="stat-value" id="stat-total">—</p>
+      </article>
+    </section>
+
+    <section class="panel" aria-labelledby="entries-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Your list</p>
+          <h2 id="entries-heading">Deadlines</h2>
+        </div>
+        <div class="filters">
+          <label class="sr-only" for="search">Search entries</label>
+          <input id="search" type="search" placeholder="Search name or provider" autocomplete="off">
+          <label class="sr-only" for="band-filter">Filter by urgency</label>
+          <select id="band-filter">
+            <option value="all">All urgency bands</option>
+            <option value="expired">Expired</option>
+            <option value="critical">Critical</option>
+            <option value="soon">Soon</option>
+            <option value="watch">Watch</option>
+            <option value="safe">Safe</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="entries" class="entries" aria-live="polite"></div>
+      <div id="empty" class="empty-state" hidden>
+        <h3>No deadlines yet</h3>
+        <p>Add an entry to start keeping an eye on expiry dates.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="form-heading">
+      <p class="eyebrow">Track a deadline</p>
+      <h2 id="form-heading">Add an entry</h2>
+      <form id="entry-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-name">Name</label>
+            <input id="f-name" name="name" type="text" maxlength="100" required>
+          </div>
+          <div class="field">
+            <label for="f-provider">Provider</label>
+            <input id="f-provider" name="provider" type="text" maxlength="100">
+          </div>
+          <div class="field">
+            <label for="f-amount">Value at risk</label>
+            <input id="f-amount" name="amount" type="number" min="0" step="0.01" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="f-expiry">Expiry date</label>
+            <input id="f-expiry" name="expiry" type="date" required>
+          </div>
+          <div class="field field-wide">
+            <label for="f-note">Note <span class="optional">(optional)</span></label>
+            <textarea id="f-note" name="note" rows="3" maxlength="500"></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="submit-btn" type="submit">Add deadline</button>
+          <button id="cancel-edit" class="button-secondary" type="button" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="data-heading">
+      <p class="eyebrow">Your data stays in this browser</p>
+      <h2 id="data-heading">Import &amp; export</h2>
+      <div class="data-actions">
+        <button id="export-json" class="button-secondary" type="button">Export JSON</button>
+        <button id="export-csv" class="button-secondary" type="button">Export CSV</button>
+        <button id="export-ics" class="button-secondary" type="button">Export calendar</button>
+      </div>
+      <div class="import-grid">
+        <div class="field">
+          <label for="import-file">Import JSON file</label>
+          <input id="import-file" type="file" accept=".json,application/json">
+        </div>
+        <div class="field">
+          <label for="paste-import">Or paste JSON</label>
+          <textarea id="paste-import" rows="3" placeholder="Paste an exported JSON file"></textarea>
+          <button id="paste-btn" class="button-secondary" type="button">Import pasted JSON</button>
+        </div>
+      </div>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>
