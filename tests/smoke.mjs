@@ -58,6 +58,7 @@ function resolveChrome() {
 }
 
 const executablePath = resolveChrome();
+console.log("Resolved Chrome path:", executablePath);
 const browser = await puppeteer.launch({ executablePath, args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--no-first-run", "--disable-extensions"] });
 const failures = [];
 const check = (name, ok) => { console.log(`${ok ? "PASS" : "FAIL"} ${name}`); if (!ok) failures.push(name); };
@@ -84,8 +85,34 @@ try {
   check("entry persists after reload", await page.evaluate(() => document.body.textContent.includes("Smoke test entry")));
 
   // Export triggers a download without error.
-  const download = page.waitForEvent("download", { timeout: 5000 }).catch(() => null);
-  await page.click("#export-json");
+  let downloadResolve;
+  const download = new Promise((resolve) => {
+    downloadResolve = resolve;
+    setTimeout(() => resolve(null), 5000);
+  });
+
+  try {
+    const cdp = await page.createCDPSession();
+    cdp.on("Browser.downloadWillBegin", (event) => downloadResolve(event));
+    cdp.on("Page.downloadWillBegin", (event) => downloadResolve(event));
+
+    try {
+      await cdp.send("Browser.setDownloadBehavior", {
+        behavior: "allow",
+        downloadPath: "/tmp",
+      });
+    } catch {
+      await cdp.send("Page.setDownloadBehavior", {
+        behavior: "allow",
+        downloadPath: "/tmp",
+      });
+    }
+
+    await page.click("#export-json");
+  } catch {
+    downloadResolve(null);
+  }
+
   check("export JSON downloads", Boolean(await download));
 
   // 390px narrow screen: no horizontal overflow.
