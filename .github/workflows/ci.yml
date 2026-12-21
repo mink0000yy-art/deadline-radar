@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test --experimental-test-coverage
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install smoke tooling (CI only, app stays zero-dependency)
+        run: npm install --no-save puppeteer-core
+      - name: Headless browser smoke test
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node tests/smoke.mjs
