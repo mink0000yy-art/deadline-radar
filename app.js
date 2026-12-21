@@ -98,6 +98,7 @@
       title.append(make("p", "entry-provider", entry.provider));
       header.append(title);
       const chip = make("span", `band-chip band-${band}`, labels[band] || band);
+      chip.setAttribute("aria-label", `Urgency: ${labels[band] || band}, ${logic.dayText(days)}`);
       header.append(chip);
       card.append(header);
 

@@ -47,14 +47,21 @@
           <select id="band-filter">
             <option value="all">All urgency bands</option>
             <option value="expired">Expired</option>
-            <option value="critical">Critical</option>
-            <option value="soon">Soon</option>
-            <option value="watch">Watch</option>
-            <option value="safe">Safe</option>
+            <option value="critical">Critical (≤3 days)</option>
+            <option value="soon">Soon (≤7 days)</option>
+            <option value="watch">Watch (≤30 days)</option>
+            <option value="safe">Safe (&gt;30 days)</option>
           </select>
         </div>
       </div>
 
+      <p class="band-legend">Urgency bands:
+        <span class="band band-expired">Expired</span>
+        <span class="band band-critical">Critical · ≤3 days</span>
+        <span class="band band-soon">Soon · ≤7 days</span>
+        <span class="band band-watch">Watch · ≤30 days</span>
+        <span class="band band-safe">Safe · &gt;30 days</span>
+      </p>
       <div id="entries" class="entries" aria-live="polite"></div>
       <div id="empty" class="empty-state" hidden>
         <h3>No deadlines yet</h3>

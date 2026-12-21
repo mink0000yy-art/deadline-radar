@@ -15,6 +15,8 @@ spec in [`docs/spec.md`](docs/spec.md).
 
 ![Deadline Radar screenshot](docs/screenshot.png)
 
+<img src="docs/screenshot-mobile.png" alt="Deadline Radar at 390px phone width" width="260">
+
 ## The problem
 Free credits and trials are money already in your pocket — until the expiry
 date passes quietly. Spreadsheets don't send reminders, and a SaaS subscription
@@ -48,6 +50,8 @@ python3 -m http.server 8000   # then http://localhost:8000
 # Tests
 node --test
 node --test --experimental-test-coverage
+# Headless smoke test (CI runs this; needs puppeteer-core + Chrome)
+CHROME_PATH=/usr/bin/google-chrome node tests/smoke.mjs
 # Risk report (same script Actions runs)
 node scripts/check-deadlines.js
 ```

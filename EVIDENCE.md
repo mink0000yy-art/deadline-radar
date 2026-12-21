@@ -150,3 +150,22 @@ push, GitHub Pages live URL, first real CI/Actions runs and tracking Issue,
 filling the README link slots, and replacing the placeholder git author
 email (`build@localhost`) with the author's real email before pushing.
 Nothing has been published or submitted yet.
+
+## Polish pass (post re-review, 2026-12-21)
+External re-review scored the first build 72/100 (published-state) and the
+post-fix build 82/100, with a stop-line before publish. Applied:
+- Headless-browser smoke test (`tests/smoke.mjs`, puppeteer-core installed
+  `--no-save` in CI only; app stays zero-dependency): loads the page, checks
+  sample entries + band legend, adds an entry through the real form, reloads
+  (localStorage persistence), triggers JSON export download, asserts no
+  horizontal overflow at 390px and no console errors. Local launch of Chrome
+  is blocked in the build environment, so the smoke job's first real run is
+  in GitHub Actions — recorded honestly rather than claimed locally.
+- Urgency bands: legend with explicit thresholds (Critical ≤3d, Soon ≤7d,
+  Watch ≤30d, Safe >30d), filter options carry thresholds, chips get
+  `aria-label`s; band text/background contrast measured 6.69–7.95:1 (WCAG AA).
+- Long titles/notes wrap (`overflow-wrap: anywhere`); 390px screenshot added
+  (`docs/screenshot-mobile.png`), main screenshot refreshed after UI change.
+- Real rework entries already in the ledger above: run 4 medium UI timeout →
+  split low+medium; run 8 high review → 5 bugs fixed in `f30a67b`; automate
+  schema drift (0 entries checked) → fixed and re-verified 3/3.
