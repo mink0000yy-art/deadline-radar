@@ -1,8 +1,10 @@
 # Codex Evidence Pack — Deadline Radar
 
 Workshop: GeeksforGeeks × OpenAI Build with Codex, 2026-12-20.
-Scheme set by Gemini Helium review before building (alert loop, hard charter,
-boundary difficulties, routing ledger). All Codex work below is real and
+The design scheme was externally reviewed before implementation (Gemini
+Helium, 2026-12-21: alert loop, hard charter, boundary difficulties, routing
+ledger), then re-reviewed after the first build; the post-review fixes are
+recorded at the end of this file. All Codex work below is real and
 recorded from CLI output; nothing is reconstructed after the fact.
 
 ## Honest environment note
@@ -25,10 +27,24 @@ One model throughout (`gpt-6-luna`, the CLI default); discipline is in
 effort routing, not model shopping. Cheap passes are verified by tests;
 the expensive pass is spent where tests cannot see (cross-file contracts).
 
+Escalation / right-sizing triggers (applied as written, see ledger):
+- **Escalate to high** when the task is judgment across files (review,
+  security, schema contracts) or a cheaper pass produced a defect tests
+  could not see — e.g. the automate script silently checking 0 entries
+  triggered the high-effort full-repo review (run 8).
+- **Stay low** when output is mechanically verifiable (markup ids checked
+  against app.js, workflow YAML, whitespace) — a test or grep is the gate,
+  not reasoning depth.
+- **Right-size down / split** when a run times out or scope spans two
+  artifacts: the medium UI run timed out at 280s with no output and was
+  split into low (HTML/CSS) + medium (app.js), both of which landed.
+- **Repair at low** when the failing test already localizes the defect;
+  re-escalate only if the repair itself fails verification.
+
 ## Task ledger
 | # | Stage | Codex run (model / effort / tokens) | Commit | Verification |
 |---|---|---|---|---|
-| 0 | Understand/Plan | — (Helium scheme, spec, charter) | `2ea2441`, `0562cff` | spec + boundary matrix written before code |
+| 0 | Understand/Plan | — (externally reviewed scheme, spec, charter) | `2ea2441`, `0562cff` | spec + boundary matrix written before code |
 | 1 | Build (logic) | gpt-6-luna / low / 7,787 | `4ec3f55` | 1 test failed first pass (wrong test expectation, logic correct) |
 | 2 | Build (alert helpers) | gpt-6-luna / medium / 13,652 | `4ec3f55` | 21/23 pass; 2 failures (double-space name, CSV test regex) |
 | 3 | Test/Repair | gpt-6-luna / low / 9,544 | `4ec3f55` | patch applied; **23/23 pass**, coverage 99.69% lines / 89.63% branches |
@@ -42,8 +58,53 @@ the expensive pass is spent where tests cannot see (cross-file contracts).
 Plus 2 tool-host probe runs (low, 5,065 + 4,407 tokens) that produced no
 changes and established the environment constraint above.
 
+## Call-result table (every Codex invocation)
+| Run | Effort | Tokens | First-pass result | Failure / timeout reason |
+|---|---|---:|---|---|
+| probe 1 | low | 5,065 | no changes | established tool-host constraint |
+| probe 2 | low | 4,407 | no changes | confirmed constraint with feature disabled |
+| 1 logic | low | 7,787 | 1 test failed | wrong test expectation; logic correct |
+| 2 alert helpers | medium | 13,652 | 21/23 pass | double-space name, CSV test regex |
+| 3 repair | low | 9,544 | 23/23 pass | — |
+| 4 UI whole | medium | — (timeout) | no output | timed out at 280s; split into runs 5+6 |
+| 5 HTML/CSS | low | 7,012 | landed | ids cross-checked: 0 missing |
+| 6 app.js | medium | 6,692 | landed | syntax ok, 0 `innerHTML`, HTTP 200 |
+| 7 automate | low | 5,282 | ran, wrong result | checked 0 entries (schema drift) |
+| 8 review | high | 14,091 | 5 findings, all fixed | see bug list below |
+| 10 post-review fix | low | 3,846 | landed, tests 24/24 | first attempt hung on stdin (240s, no output); retry with stdin closed produced `dayText` + test verbatim |
+
+## Review findings → fix commits
+All five findings from the high-effort review (run 8) were fixed in a single
+review-fix commit, `f30a67b` ("fix: review pass - filter args, validation
+gate, schema drift"), then re-verified (tests 23/23, script 3/3):
+1. `filterEntries` called with wrong argument shape in app.js → `f30a67b`.
+2. Validation gate read `result.ok` inconsistently vs the logic contract → `f30a67b`.
+3. Stored `localStorage` data loaded without re-validation → `f30a67b`.
+4. Markdown row injection via entry names in the risk report → `f30a67b`.
+5. Schema drift: automate script checked 0 of 3 entries → `f30a67b`.
+
+## Alert-loop bridge walkthrough (tested locally, 2026-12-21)
+Why two stores? Entries live in the browser (`localStorage`) by design: no
+backend, no account, no network — the user's list never leaves the device.
+The Actions cron cannot read a browser, so it scans a committed
+`deadlines.json`. That gap is a deliberate privacy / zero-dependency
+tradeoff, bridged explicitly by the app's own JSON export (same
+`{entries: [...]}` shape the script validates). Walkthrough actually run:
+1. Create entry through the same `validateEntry` gate the form uses:
+   "Walkthrough Trial Credit", expiry 2026-12-26 → `ok: true`.
+2. Export JSON in the Export-button shape → 4 entries (3 samples + 1 new).
+3. Replace `deadlines.json` with the export; run
+   `node scripts/check-deadlines.js` → `Checked 4 deadlines; 1 expired or
+   expiring within 7 days.`, exit code 1, report shows the new entry
+   (5 days, band `soon`, value at risk 25).
+4. Restore sample `deadlines.json`, re-run → `Checked 3 deadlines; 0 expired
+   or expiring within 7 days.`, exit 0. Working tree clean afterwards.
+After publish, step 3 is what the daily cron + tracking Issue automate;
+the manual export is the price of having no server, and it is documented
+in the README rather than hidden.
+
 ## Eight lifecycle stages
-1. **Understand** — problem + Helium scheme review; score gap identified
+1. **Understand** — problem + external scheme review; score gap identified
    (plain CRUD ≈ 58–68, top-3 needs 88–95), alert loop chosen as differentiator.
 2. **Plan** — `docs/PLAN.md`, scope/non-goals, model routing policy.
 3. **Design** — `docs/spec.md`: boundary-case matrix, light threat model,
@@ -69,9 +130,23 @@ changes and established the environment constraint above.
   caught by running the script, fixed in review, re-verified at 3/3.
 
 ## Quantified summary
-- Codex runs: 8 generation/review runs + 2 probes + 1 timeout (11 total).
-- Tokens (reported): 64,060 across completed generation/review runs.
+- Codex runs: 9 generation/review runs + 2 probes + 1 timeout + 1 stdin
+  hang (13 invocations; run 10 is the post-review fix).
+- Tokens (reported): 67,906 across completed generation/review runs.
 - First-pass: no stage passed untouched — 3 test failures and 5 review
   findings, all repaired and re-verified. That is the point of the ledger.
-- Tests: 23 passing, 99.69% line / 89.63% branch coverage of `logic.js`.
-- Commits: 7 logical stages (docs ×2, feat ×2, ci, fix, ship).
+- Tests: 24 passing, 99.70% line / 90.28% branch coverage of `logic.js`
+  (post-review: `dayText` moved from `app.js` into tested `logic.js`).
+- Commits: 7 build stages + post-review fix commits (docs, test, evidence).
+
+## Post-review fixes (2026-12-21, local only)
+External re-review scored the first build 72/100 published, 57–60
+unpublished. Applied locally: evidence chain (bug→commit list, call-result
+table, tested bridge walkthrough above), professional scheme attribution,
+real screenshot (`docs/screenshot.png`, headless render with sample data),
+`dayText` extraction into tested logic (run 10), README publish-link slots
+and judging-map anchors. Still pending the publish decision: public repo +
+push, GitHub Pages live URL, first real CI/Actions runs and tracking Issue,
+filling the README link slots, and replacing the placeholder git author
+email (`build@localhost`) with the author's real email before pushing.
+Nothing has been published or submitted yet.
