@@ -7,6 +7,12 @@ import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import puppeteer from "puppeteer-core";
 
+// Surface failures as GitHub Actions annotations so CI logs are diagnosable
+// from the annotations API alone.
+const annotate = (msg) => console.log(`::error::${String(msg).replace(/\n/g, "%0A")}`);
+process.on("uncaughtException", (e) => { annotate(e.stack || e); process.exit(1); });
+process.on("unhandledRejection", (e) => { annotate(e?.stack || e); process.exit(1); });
+
 const root = new URL("..", import.meta.url).pathname;
 const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".png": "image/png" };
 const server = createServer(async (req, res) => {
@@ -61,7 +67,7 @@ const executablePath = resolveChrome();
 console.log("Resolved Chrome path:", executablePath);
 const browser = await puppeteer.launch({ executablePath, args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--no-first-run", "--disable-extensions"] });
 const failures = [];
-const check = (name, ok) => { console.log(`${ok ? "PASS" : "FAIL"} ${name}`); if (!ok) failures.push(name); };
+const check = (name, ok) => { console.log(`${ok ? "PASS" : "FAIL"} ${name}`); if (!ok) { failures.push(name); annotate(`FAIL ${name}`); } };
 
 try {
   const page = await browser.newPage();
