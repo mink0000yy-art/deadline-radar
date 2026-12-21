@@ -169,3 +169,34 @@ post-fix build 82/100, with a stop-line before publish. Applied:
 - Real rework entries already in the ledger above: run 4 medium UI timeout →
   split low+medium; run 8 high review → 5 bugs fixed in `734d1cd`; automate
   schema drift (0 entries checked) → fixed and re-verified 3/3.
+
+## Publish evidence (2026-12-21)
+- Public repo: https://github.com/mink0000yy-art/deadline-radar
+- Live app (GitHub Pages): https://mink0000yy-art.github.io/deadline-radar/
+- Deadline-check workflow run (success, maintains risk Issue #1):
+  https://github.com/mink0000yy-art/deadline-radar/actions/runs/50765264688
+- Risk tracking Issue: https://github.com/mink0000yy-art/deadline-radar/issues/1
+
+### Issue → Codex → PR → CI loop (real, post-publish)
+First CI on main failed only the smoke job (`spawn /usr/bin/google-chrome
+ENOENT`; test job green):
+https://github.com/mink0000yy-art/deadline-radar/actions/runs/50764860796
+Opened issue #2 "CI smoke job fails: Chrome executable not found on runner":
+https://github.com/mink0000yy-art/deadline-radar/issues/2
+Fix generated with local Codex (ordinary mode, `gpt-6-luna`, low reasoning;
+first attempt failed because the local tool host is missing, 8,898 tokens;
+retry with full context in-prompt succeeded, 15,555 tokens): robust Chrome
+resolution in `tests/smoke.mjs` (CHROME_PATH if it exists, else probe common
+paths + PATH, clear error otherwise) plus missing `band-chip`/`entry-header`/
+`entry-details` CSS. PR #3:
+https://github.com/mink0000yy-art/deadline-radar/pull/3
+CI iterations on the PR, honestly: run 50766014672 still failed smoke;
+diagnosis via Actions annotations (`::error::` surfacing) showed only two
+failing checks — export download (Playwright `waitForEvent` API in a
+puppeteer test; CDP `downloadWillBegin` also did not fire for blob downloads,
+Codex low 4,031 tokens) and console errors (missing favicon 404). Final fix:
+in-page blob-anchor capture (Codex low, 418 tokens as reported) + inline SVG
+favicon. PR CI green (test + smoke):
+https://github.com/mink0000yy-art/deadline-radar/actions/runs/50767034369
+Merged to main (`874f369`); main CI green:
+https://github.com/mink0000yy-art/deadline-radar/actions/runs/50767213455

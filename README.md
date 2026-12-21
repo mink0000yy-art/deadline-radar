@@ -11,7 +11,7 @@ spec in [`docs/spec.md`](docs/spec.md).
 
 | Live app | CI | Alert Issue |
 |---|---|---|
-| _to be filled at publish (GitHub Pages URL)_ | _to be filled at publish (Actions run)_ | _to be filled at publish (tracking Issue)_ |
+| [mink0000yy-art.github.io/deadline-radar](https://mink0000yy-art.github.io/deadline-radar/) | [CI workflow](https://github.com/mink0000yy-art/deadline-radar/actions/workflows/ci.yml) | [Risk tracking Issue #1](https://github.com/mink0000yy-art/deadline-radar/issues/1) |
 
 ![Deadline Radar screenshot](docs/screenshot.png)
 
