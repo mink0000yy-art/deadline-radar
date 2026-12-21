@@ -90,7 +90,7 @@
 
   function render() {
     const today = todayString();
-    const filtered = logic.filterEntries(items, els.search.value, els.band.value);
+    const filtered = logic.filterEntries(items, { query: els.search.value, band: els.band.value }, today);
     const sorted = logic.sortEntries(filtered, today);
     els.entries.replaceChildren();
 
@@ -175,7 +175,7 @@
       note: els.note.value.trim()
     };
     const result = logic.validateEntry(candidate);
-    if (!result || result.valid === false) {
+    if (!result || !result.ok) {
       setStatus((result && (result.error || result.message || (result.errors || []).join(" "))) || "Please check the entry fields.");
       return;
     }
@@ -269,7 +269,9 @@
       save();
     } else {
       const parsed = JSON.parse(stored);
-      items = Array.isArray(parsed) ? parsed : [];
+      items = Array.isArray(parsed)
+        ? parsed.map((entry) => logic.validateEntry(entry)).filter((result) => result.ok).map((result) => result.entry)
+        : [];
     }
   } catch (_) {
     items = [];

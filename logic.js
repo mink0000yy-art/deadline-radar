@@ -277,7 +277,7 @@
     ];
     if (!valid.length) output.push("| No entries |  |  |  |  |");
     else rows.forEach(function (row) {
-      output.push("| " + String(row.entry.name).replace(/\|/g, "\\|") +
+      output.push("| " + String(row.entry.name).replace(/[\r\n]+/g, " ").replace(/\|/g, "\\|") +
         " | " + row.entry.expiry + " | " + row.days + " | " +
         row.entry.amount + " | " + urgencyBand(row.days) + " |");
     });
