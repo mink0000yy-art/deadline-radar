@@ -147,9 +147,9 @@ real screenshot (`docs/screenshot.png`, headless render with sample data),
 `dayText` extraction into tested logic (run 10), README publish-link slots
 and judging-map anchors. Still pending the publish decision: public repo +
 push, GitHub Pages live URL, first real CI/Actions runs and tracking Issue,
-filling the README link slots, and replacing the placeholder git author
-email (`build@localhost`) with the author's real email before pushing.
-Nothing has been published or submitted yet.
+filling the README link slots. The placeholder git author email was later
+rewritten to the author's GitHub noreply address (timestamps and messages
+unchanged; evidence hashes updated to match).
 
 ## Polish pass (post re-review, 2026-12-21)
 External re-review scored the first build 72/100 (published-state) and the
