@@ -119,6 +119,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .entry-note { margin: 9px 0 0; color: #475467; white-space: pre-wrap; }
 .entry-actions { display: flex; align-items: center; gap: 8px; }
 .entry-actions button { min-height: 36px; padding: 6px 11px; font-size: .88rem; }
+.entry-header { display: flex; justify-content: space-between; gap: 10px; min-width: 0; }
+.band-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid; border-radius: 999px; font-size: .78rem; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.entry-details { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: .9rem; margin-top: 6px; }
+.entry-details p { margin: 0; }
+.entry-amount { font-weight: 700; color: var(--text, inherit); }
 .band {
   display: inline-flex;
   align-items: center;

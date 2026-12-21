@@ -1,6 +1,7 @@
 // Headless-browser smoke test. CI-only tooling (puppeteer-core is installed
 // with --no-save in CI); the app itself stays zero-dependency.
 // Usage: CHROME_PATH=/path/to/chrome node tests/smoke.mjs
+import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
@@ -19,7 +20,44 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const url = `http://127.0.0.1:${server.address().port}/`;
 
-const executablePath = process.env.CHROME_PATH || "/usr/bin/google-chrome";
+function resolveChrome() {
+  const candidates = [
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/opt/google/chrome/chrome",
+  ];
+
+  if (process.env.CHROME_PATH) {
+    if (existsSync(process.env.CHROME_PATH)) return process.env.CHROME_PATH;
+    candidates.unshift(process.env.CHROME_PATH);
+  }
+
+  const installed = candidates.find((path) => existsSync(path));
+  if (installed) return installed;
+
+  const pathEntries = (process.env.PATH || "").split(":").filter(Boolean);
+  const names = [
+    "google-chrome",
+    "google-chrome-stable",
+    "chromium",
+    "chromium-browser",
+  ];
+
+  for (const name of names) {
+    for (const directory of pathEntries) {
+      const path = join(directory, name);
+      if (existsSync(path)) return path;
+    }
+  }
+
+  throw new Error(
+    `Could not find Chrome or Chromium. Tried: ${[...candidates, ...names].join(", ")}. Set CHROME_PATH to the browser executable.`,
+  );
+}
+
+const executablePath = resolveChrome();
 const browser = await puppeteer.launch({ executablePath, args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--no-first-run", "--disable-extensions"] });
 const failures = [];
 const check = (name, ok) => { console.log(`${ok ? "PASS" : "FAIL"} ${name}`); if (!ok) failures.push(name); };
