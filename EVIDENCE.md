@@ -44,15 +44,15 @@ Escalation / right-sizing triggers (applied as written, see ledger):
 ## Task ledger
 | # | Stage | Codex run (model / effort / tokens) | Commit | Verification |
 |---|---|---|---|---|
-| 0 | Understand/Plan | — (externally reviewed scheme, spec, charter) | `2ea2441`, `0562cff` | spec + boundary matrix written before code |
-| 1 | Build (logic) | gpt-6-luna / low / 7,787 | `4ec3f55` | 1 test failed first pass (wrong test expectation, logic correct) |
-| 2 | Build (alert helpers) | gpt-6-luna / medium / 13,652 | `4ec3f55` | 21/23 pass; 2 failures (double-space name, CSV test regex) |
-| 3 | Test/Repair | gpt-6-luna / low / 9,544 | `4ec3f55` | patch applied; **23/23 pass**, coverage 99.69% lines / 89.63% branches |
+| 0 | Understand/Plan | — (externally reviewed scheme, spec, charter) | `9761a15`, `619e43c` | spec + boundary matrix written before code |
+| 1 | Build (logic) | gpt-6-luna / low / 7,787 | `f13ce9e` | 1 test failed first pass (wrong test expectation, logic correct) |
+| 2 | Build (alert helpers) | gpt-6-luna / medium / 13,652 | `f13ce9e` | 21/23 pass; 2 failures (double-space name, CSV test regex) |
+| 3 | Test/Repair | gpt-6-luna / low / 9,544 | `f13ce9e` | patch applied; **23/23 pass**, coverage 99.69% lines / 89.63% branches |
 | 4 | Design/Build (UI) | medium run timed out at 280s, no output | — | right-sized: split into two smaller runs (below) |
-| 5 | Build (HTML/CSS) | gpt-6-luna / low / 7,012 | `da7b269` | ids cross-checked against app.js: 0 missing |
-| 6 | Build (app.js) | gpt-6-luna / medium / 6,692 | `da7b269` | syntax ok, 0 `innerHTML`, HTTP 200 + title verified |
-| 7 | Automate | gpt-6-luna / low / 5,282 | `617fdf1` | script ran but checked **0** entries → schema drift found |
-| 8 | Review | gpt-6-luna / high / 14,091 | `f30a67b` | 5 findings; patch fixed filter args, `result.ok` gate, stored-data validation, markdown row injection, schema drift; script then checked 3/3, tests still 23/23 |
+| 5 | Build (HTML/CSS) | gpt-6-luna / low / 7,012 | `e74a6b5` | ids cross-checked against app.js: 0 missing |
+| 6 | Build (app.js) | gpt-6-luna / medium / 6,692 | `e74a6b5` | syntax ok, 0 `innerHTML`, HTTP 200 + title verified |
+| 7 | Automate | gpt-6-luna / low / 5,282 | `0fccf65` | script ran but checked **0** entries → schema drift found |
+| 8 | Review | gpt-6-luna / high / 14,091 | `734d1cd` | 5 findings; patch fixed filter args, `result.ok` gate, stored-data validation, markdown row injection, schema drift; script then checked 3/3, tests still 23/23 |
 | 9 | Ship | — (README, evidence, changelog, license) | this commit | local only; publish + form submission pending user go-ahead |
 
 Plus 2 tool-host probe runs (low, 5,065 + 4,407 tokens) that produced no
@@ -75,13 +75,13 @@ changes and established the environment constraint above.
 
 ## Review findings → fix commits
 All five findings from the high-effort review (run 8) were fixed in a single
-review-fix commit, `f30a67b` ("fix: review pass - filter args, validation
+review-fix commit, `734d1cd` ("fix: review pass - filter args, validation
 gate, schema drift"), then re-verified (tests 23/23, script 3/3):
-1. `filterEntries` called with wrong argument shape in app.js → `f30a67b`.
-2. Validation gate read `result.ok` inconsistently vs the logic contract → `f30a67b`.
-3. Stored `localStorage` data loaded without re-validation → `f30a67b`.
-4. Markdown row injection via entry names in the risk report → `f30a67b`.
-5. Schema drift: automate script checked 0 of 3 entries → `f30a67b`.
+1. `filterEntries` called with wrong argument shape in app.js → `734d1cd`.
+2. Validation gate read `result.ok` inconsistently vs the logic contract → `734d1cd`.
+3. Stored `localStorage` data loaded without re-validation → `734d1cd`.
+4. Markdown row injection via entry names in the risk report → `734d1cd`.
+5. Schema drift: automate script checked 0 of 3 entries → `734d1cd`.
 
 ## Alert-loop bridge walkthrough (tested locally, 2026-12-21)
 Why two stores? Entries live in the browser (`localStorage`) by design: no
@@ -167,5 +167,5 @@ post-fix build 82/100, with a stop-line before publish. Applied:
 - Long titles/notes wrap (`overflow-wrap: anywhere`); 390px screenshot added
   (`docs/screenshot-mobile.png`), main screenshot refreshed after UI change.
 - Real rework entries already in the ledger above: run 4 medium UI timeout →
-  split low+medium; run 8 high review → 5 bugs fixed in `f30a67b`; automate
+  split low+medium; run 8 high review → 5 bugs fixed in `734d1cd`; automate
   schema drift (0 entries checked) → fixed and re-verified 3/3.
