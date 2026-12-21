@@ -1,6 +1,7 @@
 # Deadline Radar — Spec
 
-Scheme set by Gemini Helium review (2026-12-21): a plain CRUD tracker scores
+Design scheme externally reviewed before implementation (Gemini Helium,
+2026-12-21): a plain CRUD tracker scores
 mid-pack; the differentiator is a real alert/input loop at zero cost, a hard
 engineering charter, and evidence of non-trivial boundary work.
 

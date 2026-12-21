@@ -1,7 +1,8 @@
 # Deadline Radar — Engineering Charter
 
-Hard rules for Codex (and any coding agent) in this repo. Scheme: Gemini
-Helium review, 2026-12-21. Spec: `docs/spec.md`.
+Hard rules for Codex (and any coding agent) in this repo. The design scheme
+was externally reviewed before implementation (Gemini Helium, 2026-12-21).
+Spec: `docs/spec.md`.
 
 ## Non-negotiables
 - Zero runtime dependencies. No build step, bundler, CDN, external fonts or

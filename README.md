@@ -5,8 +5,15 @@ free-credit, trial, voucher, and subscription expiry deadlines — with a real
 alert loop and no backend, no account, and no cost.
 
 Built solo with Codex for GeeksforGeeks × OpenAI **Build with Codex**.
-Scheme reviewed by Gemini Helium; evidence in [`EVIDENCE.md`](EVIDENCE.md),
+Design scheme externally reviewed before implementation (Gemini Helium);
+evidence in [`EVIDENCE.md`](EVIDENCE.md),
 spec in [`docs/spec.md`](docs/spec.md).
+
+| Live app | CI | Alert Issue |
+|---|---|---|
+| _to be filled at publish (GitHub Pages URL)_ | _to be filled at publish (Actions run)_ | _to be filled at publish (tracking Issue)_ |
+
+![Deadline Radar screenshot](docs/screenshot.png)
 
 ## The problem
 Free credits and trials are money already in your pocket — until the expiry
@@ -25,7 +32,11 @@ worth of machinery that closes the loop.
   parsing extracts dates and amounts. No LLM, no network.
 - **Import/export** — JSON backup, CSV export with formula-injection guard.
 - **Automate** — a GitHub Actions cron scans `deadlines.json`, writes a
-  markdown risk report, and maintains a single tracking Issue.
+  markdown risk report, and maintains a single tracking Issue. Your entries
+  stay in your browser (no backend, by design); the bridge is explicit:
+  Export JSON in the app → commit it as `deadlines.json` → the cron watches
+  that copy. Tested end-to-end in
+  [`EVIDENCE.md`](EVIDENCE.md#alert-loop-bridge-walkthrough-tested-locally-2026-12-21).
 - **Safe by construction** — user data rendered via `textContent`, strict
   import validation, fictional sample data, zero tracking.
 
@@ -42,8 +53,6 @@ node scripts/check-deadlines.js
 ```
 No build step, no dependencies, relative paths only — GitHub Pages ready.
 
-## Screenshots
-_Placeholder: add `docs/screenshot.png` after first publish._
 
 ## Lifecycle
 Understand → Plan → Design → Build → Test → Review → Ship → Automate.
@@ -53,11 +62,11 @@ verification results are recorded in [`EVIDENCE.md`](EVIDENCE.md).
 ## Judging map
 | Criterion | Weight | Where it lives |
 |---|---|---|
-| Lifecycle coverage & depth | 30 | Eight stages, `docs/spec.md`, `EVIDENCE.md` |
-| Codex capability use & fit | 25 | Staged generation + review ledger in `EVIDENCE.md` |
-| Model & reasoning discipline | 20 | Routing table: low/medium/high by task risk |
-| Working result & craft | 15 | 23 tests, 99.7% line coverage, CI, boundary matrix |
-| Problem & originality | 10 | Alert loop (.ics + paste parse + Actions Issue) with no backend |
+| Lifecycle coverage & depth | 30 | [Eight stages](EVIDENCE.md#eight-lifecycle-stages), [`docs/spec.md`](docs/spec.md) |
+| Codex capability use & fit | 25 | [Task ledger](EVIDENCE.md#task-ledger) + [review findings → fix commits](EVIDENCE.md#review-findings--fix-commits) |
+| Model & reasoning discipline | 20 | [Routing policy](EVIDENCE.md#model-routing-policy) + [call-result table](EVIDENCE.md#call-result-table-every-codex-invocation) |
+| Working result & craft | 15 | Tests + coverage, CI, [boundary matrix](docs/spec.md#boundary-case-matrix) |
+| Problem & originality | 10 | Alert loop (.ics + paste parse + Actions Issue), [bridge walkthrough](EVIDENCE.md#alert-loop-bridge-walkthrough-tested-locally-2026-12-21) |
 
 ## License
 MIT — see [`LICENSE`](LICENSE).
