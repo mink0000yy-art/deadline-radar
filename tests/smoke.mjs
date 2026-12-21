@@ -90,36 +90,25 @@ try {
   await page.reload({ waitUntil: "networkidle0" });
   check("entry persists after reload", await page.evaluate(() => document.body.textContent.includes("Smoke test entry")));
 
-  // Export triggers a download without error.
-  let downloadResolve;
-  const download = new Promise((resolve) => {
-    downloadResolve = resolve;
-    setTimeout(() => resolve(null), 5000);
+  // Export triggers a blob-anchor download; capture it in-page (CDP
+  // downloadWillBegin does not fire reliably for blob downloads in CI).
+  await page.evaluate(() => {
+    window.__lastDownload = null;
+    HTMLAnchorElement.prototype.click = function () {
+      window.__lastDownload = { download: this.download, href: this.href };
+    };
   });
-
+  await page.click("#export-json");
+  let lastDownload = null;
   try {
-    const cdp = await page.createCDPSession();
-    cdp.on("Browser.downloadWillBegin", (event) => downloadResolve(event));
-    cdp.on("Page.downloadWillBegin", (event) => downloadResolve(event));
-
-    try {
-      await cdp.send("Browser.setDownloadBehavior", {
-        behavior: "allow",
-        downloadPath: "/tmp",
-      });
-    } catch {
-      await cdp.send("Page.setDownloadBehavior", {
-        behavior: "allow",
-        downloadPath: "/tmp",
-      });
-    }
-
-    await page.click("#export-json");
-  } catch {
-    downloadResolve(null);
-  }
-
-  check("export JSON downloads", Boolean(await download));
+    await page.waitForFunction(() => window.__lastDownload, { timeout: 5000 });
+    lastDownload = await page.evaluate(() => window.__lastDownload);
+  } catch {}
+  check(
+    "export JSON downloads",
+    lastDownload?.download === "deadline-radar.json" &&
+      lastDownload.href.startsWith("blob:"),
+  );
 
   // 390px narrow screen: no horizontal overflow.
   await page.setViewport({ width: 390, height: 844 });
@@ -127,7 +116,7 @@ try {
   check("no horizontal overflow at 390px", await page.evaluate(() => document.documentElement.scrollWidth <= 390));
 
   check("no console errors", consoleErrors.length === 0);
-  if (consoleErrors.length) console.log("console errors:", consoleErrors);
+  if (consoleErrors.length) { console.log("console errors:", consoleErrors); annotate(`console errors: ${consoleErrors.join(" | ")}`); }
 } finally {
   await browser.close();
   server.close();
