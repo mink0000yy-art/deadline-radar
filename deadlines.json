@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "id": "sample-001",
+      "name": "Fictional Studio Permit",
+      "provider": "Northstar Civic Services",
+      "expiry": "2027-02-15",
+      "amount": 120.00,
+      "note": "Sample entry for a fictional business."
+    },
+    {
+      "id": "sample-002",
+      "name": "Imaginary Equipment Coverage",
+      "provider": "Meadowline Mutual",
+      "expiry": "2027-05-03",
+      "amount": 84.50,
+      "note": "Sample entry for demonstration."
+    },
+    {
+      "id": "sample-003",
+      "name": "Demo Workspace Renewal",
+      "provider": "Cloudberry Office Co.",
+      "expiry": "2027-09-21",
+      "amount": 39.99,
+      "note": "Entirely fictional sample data."
+    }
+  ]
+}
